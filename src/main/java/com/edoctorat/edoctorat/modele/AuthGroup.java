@@ -20,4 +20,15 @@ public class AuthGroup {
 
     @OneToMany(mappedBy = "group")
     private List<AuthUserGroup> utilisateurs = new ArrayList<>();
+
+    public AuthGroup() {
+    }
+
+    public AuthGroup(String name) {
+        this.name = name;
+    }
+
+    public String getName() {
+        return name;
+    }
 }

@@ -4,10 +4,13 @@ import java.util.List;
 import java.util.ArrayList;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 
 @Entity
 @Table(name = "auth_user")
-public class AuthUser {
+public class AuthUser implements UserDetails {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -22,8 +25,11 @@ public class AuthUser {
     @Column(name = "is_superuser", nullable = false)
     private Boolean isSuperuser;
 
-    @Column(nullable = false, length = 150)
+    @Column(nullable = false, unique = true, length = 150)
     private String username;
+
+    @Column(name = "message")
+    private String message;
 
     @Column(name = "first_name", nullable = false, length = 150)
     private String firstName;
@@ -54,4 +60,50 @@ public class AuthUser {
 
     @OneToMany(mappedBy = "user")
     private List<AuthUserPermission> permissions = new ArrayList<>();
+
+    public AuthUser() {
+    }
+
+    public AuthUser(String username, String password, String message) {
+        this.username = username;
+        this.password = password;
+        this.message = message;
+        firstName = "";
+        lastName = "";
+        email = "";
+        isSuperuser = false;
+        isStaff = false;
+        isActive = true;
+        dateJoined = LocalDateTime.now();
+    }
+
+    @Override
+    public String getUsername() {
+        return username;
+    }
+
+    @Override
+    public String getPassword() {
+        return password;
+    }
+
+    public String getMessage() {
+        return message;
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return Boolean.TRUE.equals(isActive);
+    }
+
+    @Override
+    public List<GrantedAuthority> getAuthorities() {
+        List<GrantedAuthority> authorities = new ArrayList<>();
+        for (AuthUserGroup membership : groupes) {
+            String name = membership.getGroup().getName();
+            String authority = name.startsWith("ROLE_") ? name : "ROLE_" + name;
+            authorities.add(new SimpleGrantedAuthority(authority));
+        }
+        return authorities;
+    }
 }

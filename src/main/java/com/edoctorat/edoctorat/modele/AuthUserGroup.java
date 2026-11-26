@@ -17,4 +17,16 @@ public class AuthUserGroup {
     @ManyToOne
     @JoinColumn(name = "group_id", nullable = false)
     private AuthGroup group;
+
+    public AuthUserGroup() {
+    }
+
+    public AuthUserGroup(AuthUser user, AuthGroup group) {
+        this.user = user;
+        this.group = group;
+    }
+
+    public AuthGroup getGroup() {
+        return group;
+    }
 }
